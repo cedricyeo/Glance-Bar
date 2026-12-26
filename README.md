@@ -8,7 +8,7 @@ All features now use live data sources. Each connected feature asks for your per
 
 | Item | Path |
 | --- | --- |
-| Installable debug APK (21 MB, Android Debug signature; build it with the command below, or download it from the [download page](https://at-a-glance-widget-apk-57y1hf-preview.freebuff.site/)) | not stored in git (`*.apk` is ignored) |
+| Installable debug APK (21 MB, Android Debug signature; also on the [download page](https://at-a-glance-widget-apk-57y1hf-preview.freebuff.site/)) | [`at-a-glance-widget-v1.0.0-debug.apk`](at-a-glance-widget-v1.0.0-debug.apk) |
 | Interactive browser design preview | [`design-preview/index.html`](design-preview/index.html) |
 | Preview screenshots | [`preview/design-desktop.png`](preview/design-desktop.png), [`preview/design-2x1-rounded.png`](preview/design-2x1-rounded.png), [`preview/design-5x2-space-grotesk.png`](preview/design-5x2-space-grotesk.png) |
 | Android source | [`app/`](app/) |
@@ -18,7 +18,7 @@ APK SHA-256: `932084f94336a6cf2e41f6a82b65a513d12a39fa050728e721cce09fd827b897`
 
 ## Install and use
 
-1. Download the APK from the [download page](https://at-a-glance-widget-apk-57y1hf-preview.freebuff.site/) or build it with `./gradlew assembleDebug`, then copy it to an Android 8.0+ phone. You can also run `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
+1. Download [`at-a-glance-widget-v1.0.0-debug.apk`](at-a-glance-widget-v1.0.0-debug.apk) from this repo, or from the [download page](https://at-a-glance-widget-apk-57y1hf-preview.freebuff.site/), or build it with `./gradlew assembleDebug`. Copy it to an Android 8.0+ phone. You can also run `adb install -r at-a-glance-widget-v1.0.0-debug.apk`.
 2. Open **At a Glance**.
 3. Tap **Add to home screen** and approve the launcher prompt. If the launcher does not support pinning, touch and hold the home screen → **Widgets** → **At a Glance**.
 4. Touch and hold the widget and drag its handles to resize it.

@@ -10,3 +10,4 @@
 /app/build/
 /local/
 *.apk
+!/at-a-glance-widget-v1.0.0-debug.apk
