@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>At a Glance — Interactive Design Preview</title>
+<style>
+  @font-face { font-family: "Google Sans"; src: url("fonts/GoogleSansFlex.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Space Grotesk"; src: url("fonts/SpaceGrotesk.ttf") format("truetype"); font-weight: 300 700; font-display: swap; }
+  @font-face { font-family: "Inter"; src: url("fonts/Inter.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Roboto"; src: url("fonts/Roboto.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Selawik"; src: url("fonts/selawk.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Selawik"; src: url("fonts/selawkb.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+  :root {
+    --paper: #F8F3EF;
+    --ink: #201A18;
+    --muted: #6B5A55;
+    --line: rgba(130, 116, 111, 0.28);
+    --brand: #8F4A44;
+    --brand-soft: #FFDAD5;
+    --brand-ink: #3B0907;
+    --blue-soft: #D3E5F8;
+    --card: #FFFBF8;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1100px 520px at 8% -8%, rgba(255, 218, 213, 0.55), transparent 62%),
+      radial-gradient(900px 480px at 100% 0%, rgba(211, 229, 248, 0.55), transparent 60%),
+      var(--paper);
+    color: var(--ink);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button { font: inherit; color: inherit; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .page { max-width: 1180px; margin: 0 auto; padding: 38px 24px 56px; }
+
+  .masthead { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+  .eyebrow { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; color: var(--brand); text-transform: uppercase; }
+  h1 { margin: 7px 0 8px; font-family: "Google Sans", "Inter", sans-serif; font-size: clamp(36px, 5.2vw, 56px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 650; }
+  .lede { margin: 0; max-width: 590px; color: var(--muted); font-size: 16px; line-height: 1.55; }
+  .masthead-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 6px; }
+  .tag { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-ink); font-size: 12px; font-weight: 700; letter-spacing: 0.01em; }
+  .tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
+  .apk-link { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; background: var(--brand); color: #fff; font-size: 13px; font-weight: 650; text-decoration: none; box-shadow: 0 10px 24px -14px rgba(143, 74, 68, 0.9); transition: transform 0.15s ease, background 0.15s ease; }
+  .apk-link:hover { background: #7B3C37; transform: translateY(-1px); }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); gap: 28px; margin-top: 30px; align-items: start; }
+  @media (min-width: 1000px) { .preview-column { position: sticky; top: 22px; } }
+  @media (max-width: 999px) { .layout { grid-template-columns: 1fr; } .preview-column { max-width: 640px; width: 100%; margin: 0 auto; } }
+
+  .stage {
+    position: relative; overflow: hidden; border-radius: 32px; min-height: 330px; color: #fff;
+    background: linear-gradient(180deg, #7A91A5 0%, #4B6075 58%, #24374A 100%);
+    box-shadow: 0 28px 70px -36px rgba(23, 42, 60, 0.7);
+    isolation: isolate;
+  }
+  .stage::before { content: ""; position: absolute; z-index: -1; width: 240px; height: 240px; border-radius: 50%; right: -52px; top: -96px; background: rgba(255, 255, 255, 0.12); }
+  .hill { position: absolute; z-index: -1; border-radius: 50% 50% 0 0 / 100% 100% 0 0; pointer-events: none; }
+  .hill-back { width: 124%; height: 190px; left: -14%; bottom: -108px; background: rgba(26, 45, 63, 0.72); transform: rotate(-3deg); }
+  .hill-front { width: 132%; height: 200px; left: -10%; bottom: -128px; background: rgba(14, 29, 43, 0.86); transform: rotate(2.4deg); }
+  .stage-inner { position: relative; z-index: 1; padding: 13px 14px 11px; display: flex; flex-direction: column; min-height: 330px; }
+  .statusbar { display: flex; justify-content: space-between; align-items: center; height: 18px; padding: 0 2px; font-family: "Google Sans", "Inter", sans-serif; font-size: 12px; font-weight: 650; }
+  .status-icons { display: inline-flex; align-items: center; gap: 7px; font-size: 10px; font-weight: 600; color: rgba(255, 255, 255, 0.88); }
+  .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+  .bars i { display: block; width: 3px; border-radius: 1px; background: rgba(255, 255, 255, 0.88); }
+  .bars i:nth-child(1) { height: 4px; } .bars i:nth-child(2) { height: 6px; } .bars i:nth-child(3) { height: 8px; } .bars i:nth-child(4) { height: 10px; }
+  .battery { display: inline-flex; align-items: center; width: 20px; height: 10px; padding: 1.5px; border: 1px solid rgba(255, 255, 255, 0.88); border-radius: 3px; }
+  .battery i { display: block; width: 68%; height: 100%; border-radius: 1px; background: rgba(255, 255, 255, 0.92); }
+
+  .widget-viewport { display: flex; justify-content: center; align-items: flex-start; margin-top: 22px; min-height: 156px; transition: height 0.22s ease; }
+  .widget { flex: 0 0 auto; position: relative; transform-origin: top center; transition: transform 0.22s ease; color: #fff; overflow: hidden; }
+  .w-row { display: flex; align-items: center; width: 100%; line-height: 1.16; }
+  .w-row svg { display: block; flex: none; }
+  .w-text { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+  .stage-caption { margin-top: auto; padding-top: 12px; text-align: center; font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.64); letter-spacing: 0.01em; }
+
+  .size-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .size-chip { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
+  .size-chip:hover { border-color: rgba(143, 74, 68, 0.5); color: var(--brand); }
+  .size-chip.selected { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-ink); }
+  .hint { margin: 12px 2px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+
+  .note-card { margin-top: 18px; padding: 16px 18px; border-radius: 22px; background: rgba(211, 229, 248, 0.46); border: 1px solid rgba(63, 92, 114, 0.14); color: #34495B; font-size: 13px; line-height: 1.55; }
+  .note-card strong { display: block; margin-bottom: 2px; color: #213747; font-weight: 700; }
+
+  .controls { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: 20px; box-shadow: 0 16px 36px -30px rgba(60, 35, 25, 0.5); min-width: 0; }
+  .card-head { margin-bottom: 14px; }
+  .card-head h2 { margin: 0; font-family: "Google Sans", "Inter", sans-serif; font-size: 21px; font-weight: 650; letter-spacing: -0.02em; }
+  .card-head p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+
+  .field-label { margin: 14px 0 8px; font-size: 13px; font-weight: 650; color: var(--ink); }
+  .field-label:first-of-type { margin-top: 0; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choice-pill { border: 1px solid var(--line); background: #F6EFEA; color: #5E4E49; border-radius: 999px; padding: 7px 15px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
+  .choice-pill:hover { border-color: rgba(143, 74, 68, 0.5); }
+  .choice-pill.selected { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-ink); }
+
+  .opacity-head { display: flex; justify-content: space-between; align-items: center; }
+  .opacity-head span:last-child { color: var(--brand); font-weight: 700; font-size: 13px; }
+  input[type="range"] { width: 100%; margin: 8px 0 2px; accent-color: var(--brand); cursor: pointer; }
+
+  .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+  .swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 60px; padding: 2px 0; border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 11px; font-weight: 500; border-radius: 12px; }
+  .swatch .dot { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #fff; font-size: 13px; font-weight: 700; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); transition: box-shadow 0.15s ease, transform 0.15s ease; }
+  .swatch:hover .dot { transform: translateY(-1px); }
+  .swatch.selected { color: var(--brand); font-weight: 700; }
+  .swatch.selected .dot { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--brand); }
+
+  .font-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: thin; }
+  .font-chip { flex: 0 0 auto; min-width: 86px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 16px; background: #F6EFEA; text-align: center; cursor: pointer; transition: all 0.15s ease; }
+  .font-chip:hover { border-color: rgba(143, 74, 68, 0.5); }
+  .font-chip .aa { display: block; margin-bottom: 2px; font-size: 22px; font-weight: 600; line-height: 1.2; color: var(--ink); }
+  .font-chip .name { display: block; color: var(--muted); font-size: 11px; font-weight: 500; white-space: nowrap; }
+  .font-chip.selected { background: var(--brand-soft); border-color: var(--brand); }
+  .font-chip.selected .aa, .font-chip.selected .name { color: var(--brand-ink); font-weight: 700; }
+  .font-note { margin: 7px 0 0; color: #8A7770; font-size: 11.5px; line-height: 1.45; }
+
+  .feature-list { display: flex; flex-direction: column; }
+  .feature-row { position: relative; display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 2px; border-bottom: 1px solid rgba(130, 116, 111, 0.16); cursor: pointer; }
+  .feature-row:last-child { border-bottom: 0; }
+  .feature-row input { position: absolute; opacity: 0; pointer-events: none; }
+  .feature-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #F1E5E0; color: #6B5A55; transition: background 0.16s ease, color 0.16s ease; }
+  .feature-row.on .feature-icon { background: var(--brand-soft); color: var(--brand-ink); }
+  .feature-copy { min-width: 0; }
+  .feature-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+  .feature-desc { display: block; margin-top: 1px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+  .preview-badge { display: inline-block; padding: 2px 7px; border-radius: 999px; background: var(--blue-soft); color: #1F3C55; font-size: 10px; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; }
+  .switch { position: relative; flex: none; width: 48px; height: 28px; border-radius: 999px; background: #D9CBC5; transition: background 0.18s ease; }
+  .switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: transform 0.18s ease; }
+  .feature-row.on .switch { background: var(--brand); }
+  .feature-row.on .switch::after { transform: translateX(20px); background: #fff; }
+  .feature-row:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 12px; }
+
+  footer { margin-top: 30px; text-align: center; color: #8A7770; font-size: 12px; line-height: 1.6; }
+  footer strong { color: #6B5A55; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">Home screen widget · interactive design preview</p>
+      <h1>At a Glance</h1>
+      <p class="lede">A calm Pixel-style widget with the day, date, time, weather, and your calendar events. Try each size, font, background, and feature in the preview. This page is a browser mock; the installable app is the APK.</p>
+    </div>
+    <div class="masthead-actions">
+      <span class="tag">Browser design preview</span>
+      <a class="apk-link" href="../dist/at-a-glance-widget-v1.0.0-debug.apk" download>Download APK · 1.0.0</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="preview-column" aria-label="Widget preview">
+      <div class="stage">
+        <div class="hill hill-back"></div>
+        <div class="hill hill-front"></div>
+        <div class="stage-inner">
+          <div class="statusbar">
+            <span id="statusTime">9:30</span>
+            <span class="status-icons" aria-hidden="true">
+              <span>5G</span>
+              <span class="bars"><i></i><i></i><i></i><i></i></span>
+              <span class="battery"><i></i></span>
+            </span>
+          </div>
+          <div class="widget-viewport" id="widgetViewport">
+            <div class="widget" id="widget" role="img" aria-label="At a Glance widget preview"></div>
+          </div>
+          <div class="stage-caption">Widget preview · sample data</div>
+        </div>
+      </div>
+
+      <div class="size-row" id="sizeRow" role="group" aria-label="Preview size"></div>
+      <p class="hint">On a phone, touch and hold the widget and drag its handles. It adapts from 2×1 up to 5×2. The contextual row rotates every 3 seconds in this preview.</p>
+
+      <div class="note-card">
+        <strong>What is live in the APK</strong>
+        Clock, weather (Open-Meteo), US weather alerts (NWS), today's calendar events, bedtime reminder, leave-by estimate, step count, timer and stopwatch, connected audio device, flashlight, and commute time. Each connected feature asks for your permission the first time. In the APK, connect Timer &amp; stopwatch with notification access, Fitness with Health Connect (Google Health Connect, Samsung Health, or Strava via Health Connect), Connected devices with Bluetooth permission, and Home and work and Commute with location and saved addresses. The rows in this mock are samples.
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Widget settings">
+      <div class="card">
+        <div class="card-head">
+          <h2>Appearance</h2>
+          <p>Background, tint, and type.</p>
+        </div>
+        <div class="field-label">Mode</div>
+        <div class="pill-row" role="group" aria-label="Widget mode">
+          <button class="choice-pill selected" data-mode="full" type="button">Full</button>
+          <button class="choice-pill" data-mode="minimal" type="button">Minimal</button>
+        </div>
+        <p class="font-note">Full shows date, time, weather, and the next event. Minimal shows the date and weather only, on two short lines.</p>
+        <div class="field-label">Background</div>
+        <div class="pill-row" role="group" aria-label="Background style">
+          <button class="choice-pill selected" data-bg="none" type="button">None</button>
+          <button class="choice-pill" data-bg="rounded" type="button">Rounded</button>
+        </div>
+        <div id="opacityWrap" hidden>
+          <div class="field-label opacity-head"><span>Opacity</span><span id="opacityValue">72%</span></div>
+          <input id="opacitySlider" type="range" min="0" max="100" step="1" value="72" aria-label="Background opacity">
+        </div>
+        <div id="tintWrap" hidden>
+          <div class="field-label">Tint</div>
+          <div class="swatches" id="swatches" role="group" aria-label="Background tint"></div>
+        </div>
+        <div class="field-label">Font</div>
+        <div class="font-row" id="fontRow" role="group" aria-label="Widget font"></div>
+        <p class="font-note">Segoe UI is bundled as Selawik, Microsoft's open metric-compatible font.</p>
+        <div class="field-label opacity-head"><span>Text size</span><span id="fontSizeValue">100%</span></div>
+        <input id="fontSizeSlider" type="range" min="80" max="140" step="5" value="100" aria-label="Text size">
+        <p class="font-note">Changes text and icon size in the preview and on the home-screen widget. It still grows or shrinks when you resize the widget.</p>
+        <div class="field-label opacity-head"><span>Widget padding</span><span id="paddingValue">14 dp</span></div>
+        <input id="paddingSlider" type="range" min="0" max="24" step="2" value="14" aria-label="Widget padding">
+        <p class="font-note">Space inside the left and right widget edges. Lower it to use more of the screen width. At 0 dp the content reaches both edges.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Calendar</h2>
+          <p>Which events appear on the widget.</p>
+        </div>
+        <label class="feature-row on" id="allDayRow">
+          <input type="checkbox" id="showAllDay" checked>
+          <span class="feature-copy"><span class="feature-title">Show all-day events</span>
+          <span class="feature-desc">All-day events show first, then timed events.</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+        <label class="feature-row on" id="allEventsRow">
+          <input type="checkbox" id="showAllEvents" checked>
+          <span class="feature-copy"><span class="feature-title">Show all events</span>
+          <span class="feature-desc">When off, only the first event shows. Other events are hidden.</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+        <div class="field-label">When timed events show</div>
+        <div class="pill-row" role="group" aria-label="Timed event lead time">
+          <button class="choice-pill selected" data-lead="static" type="button">Static</button>
+          <button class="choice-pill" data-lead="60" type="button">1 hr before</button>
+          <button class="choice-pill" data-lead="30" type="button">30 mins before</button>
+          <button class="choice-pill" data-lead="15" type="button">15 mins before</button>
+        </div>
+        <p class="font-note">Static shows today's timed events all day. Other options show a timed event only when it starts within that time.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Features</h2>
+          <p>Choose what At a Glance can show.</p>
+        </div>
+        <div class="feature-list" id="featureList"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <strong>At a Glance Widget 1.0.0</strong> · Android 8.0+ · Kotlin, Jetpack Compose, RemoteViews<br>
+    Weather data by Open-Meteo.com · US alerts by weather.gov · Fonts: Google Sans Flex, Space Grotesk, Inter, Roboto, Selawik (OFL / MIT).
+  </footer>
+</main>
+
+<script src="icons.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const ICONS = window.AT_A_GLANCE_ICONS || {};
+  const PALETTES = {
+    charcoal: { label: 'Charcoal', hex: '#1F1F24', rgb: '31,31,36' },
+    slate: { label: 'Slate', hex: '#2B3A46', rgb: '43,58,70' },
+    espresso: { label: 'Espresso', hex: '#3A2B24', rgb: '58,43,36' },
+    pine: { label: 'Pine', hex: '#1E3A33', rgb: '30,58,51' },
+    plum: { label: 'Plum', hex: '#35283A', rgb: '53,40,58' }
+  };
+  const FONTS = {
+    google_sans: { label: 'Google Sans', css: "'Google Sans', sans-serif" },
+    space_grotesk: { label: 'Space Grotesk', css: "'Space Grotesk', sans-serif" },
+    inter: { label: 'Inter', css: "'Inter', sans-serif" },
+    roboto: { label: 'Roboto', css: "'Roboto', sans-serif" },
+    segoe_ui: { label: 'Segoe UI', css: "'Selawik', 'Segoe UI', sans-serif" }
+  };
+  const FEATURES = [
+    { key: 'timer_stopwatch', title: 'Timer & stopwatch', desc: 'Running timer or stopwatch from your Clock app notifications.', icon: 'timer' },
+    { key: 'bedtime', title: 'Bedtime', desc: 'Evening reminder for the bedtime you set in the app.', icon: 'bedtime', off: true },
+    { key: 'fitness', title: 'Fitness', desc: "Today's step count from Health Connect, Samsung Health, or Strava.", icon: 'fitness' },
+    { key: 'connected_devices', title: 'Connected devices', desc: 'A brief alert when Bluetooth earbuds or headphones connect.', icon: 'headphones' },
+    { key: 'flashlight', title: 'Flashlight', desc: 'Shows when the flashlight is on.', icon: 'flashlight' },
+    { key: 'location_history', title: 'Location history', desc: 'Use your device location for local weather when you tap Use my location.', icon: 'location' },
+    { key: 'home_work', title: 'Home and work', desc: 'Route time between your home, work, and current location.', icon: 'home_work' },
+    { key: 'sensitive_content', title: 'Sensitive content on lock screen', desc: 'Show calendar titles and details. When off, the widget shows “Busy” instead.', icon: 'lock' },
+    { key: 'calendar', title: 'Upcoming', desc: "Today's calendar events: all-day events first, then timed events.", icon: 'calendar' },
+    { key: 'commute', title: 'Commute', desc: 'Drive time from your location to home or work.', icon: 'commute' },
+    { key: 'time_to_leave', title: 'Time to leave', desc: 'Departure time for your next event, based on your commute buffer.', icon: 'leave' },
+    { key: 'weather', title: 'Weather', desc: 'Current conditions and temperature.', icon: 'weather' },
+    { key: 'alerts', title: 'Alerts', desc: 'Severe weather alerts for United States locations.', icon: 'alert' }
+  ];
+  const SIZES = [
+    { label: '2×1', columns: 2, rows: 1 }, { label: '3×1', columns: 3, rows: 1 },
+    { label: '4×1', columns: 4, rows: 1 }, { label: '5×1', columns: 5, rows: 1 },
+    { label: '2×2', columns: 2, rows: 2 }, { label: '3×2', columns: 3, rows: 2 },
+    { label: '4×2', columns: 4, rows: 2 }, { label: '5×2', columns: 5, rows: 2 }
+  ];
+
+  const state = {
+    size: SIZES[6],
+    mode: 'full',
+    backgroundStyle: 'none',
+    opacity: 72,
+    palette: 'charcoal',
+    font: 'google_sans',
+    fontSize: 100,
+    paddingDp: 14,
+    showAllDay: true,
+    showAllEvents: true,
+    leadMinutes: null,
+    features: new Set(FEATURES.filter(function (f) { return !f.off; }).map(function (f) { return f.key; }))
+  };
+
+  let contextCursor = 0;
+  let featureListBuilt = false;
+
+  const el = {
+    widget: document.getElementById('widget'),
+    viewport: document.getElementById('widgetViewport'),
+    statusTime: document.getElementById('statusTime'),
+    sizeRow: document.getElementById('sizeRow'),
+    swatches: document.getElementById('swatches'),
+    fontRow: document.getElementById('fontRow'),
+    featureList: document.getElementById('featureList'),
+    opacityWrap: document.getElementById('opacityWrap'),
+    tintWrap: document.getElementById('tintWrap'),
+    opacitySlider: document.getElementById('opacitySlider'),
+    opacityValue: document.getElementById('opacityValue'),
+    fontSizeSlider: document.getElementById('fontSizeSlider'),
+    fontSizeValue: document.getElementById('fontSizeValue'),
+    paddingSlider: document.getElementById('paddingSlider'),
+    paddingValue: document.getElementById('paddingValue')
+  };
+
+  function iconSvg(key, size, color) {
+    const d = ICONS[key];
+    if (!d) return '';
+    return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="' + (color || 'currentColor') + '" aria-hidden="true"><path d="' + d + '"/></svg>';
+  }
+
+  function weatherSvg(size) {
+    return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" aria-hidden="true">' +
+      '<g stroke="#FACC15" stroke-width="1.7" stroke-linecap="round" fill="none"><path d="M8.2 1.3V4M8.2 12.4V15.1M1.3 8.2H4M12.4 8.2H15.1M3.3 3.3L5.2 5.2M11.2 11.2L13.1 13.1M12.9 3.3L11 5.2M5.2 11.2L3.3 13.1"/></g>' +
+      '<circle cx="8.2" cy="8.2" r="3.4" fill="#FACC15"/>' +
+      '<g transform="translate(6.2 6.4) scale(0.72)"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z" fill="#F1F5F9"/></g>' +
+      '</svg>';
+  }
+
+  function featureIcon(key, size, color) {
+    if (key === 'weather') return weatherSvg(size);
+    return iconSvg(key, size, color);
+  }
+
+  function formatBedtime(minutes) {
+    const normalized = ((minutes % 1440) + 1440) % 1440;
+    const hour24 = Math.floor(normalized / 60);
+    const minute = String(normalized % 60).padStart(2, '0');
+    const h12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+    return h12 + ':' + minute + ' ' + (hour24 < 12 ? 'AM' : 'PM');
+  }
+
+  function formatClock(date) {
+    const h = date.getHours() % 12 === 0 ? 12 : date.getHours() % 12;
+    const m = String(date.getMinutes()).padStart(2, '0');
+    return h + ':' + m + ' ' + (date.getHours() < 12 ? 'AM' : 'PM');
+  }
+
+  function formatClock24(date) {
+    return String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+  }
+
+  function formatDate(date, widthClass) {
+    const options = widthClass === 'narrow'
+      ? { weekday: 'short', month: 'short', day: 'numeric' }
+      : { weekday: 'long', month: 'long', day: 'numeric' };
+    return new Intl.DateTimeFormat('en-US', options).format(date);
+  }
+
+  function activeContexts() {
+    const eventLabel = state.features.has('sensitive_content') ? 'Design review' : 'Busy';
+    const list = [];
+    if (state.features.has('alerts')) list.push({ key: 'alert', text: 'Coastal Flood Warning', alert: true });
+    if (state.features.has('time_to_leave')) list.push({ key: 'leave', text: 'Leave by 1:40 PM for ' + eventLabel });
+    if (state.features.has('bedtime')) list.push({ key: 'bedtime', text: 'Bedtime at ' + formatBedtime(22 * 60 + 30) });
+    if (state.features.has('timer_stopwatch')) list.push({ key: 'timer', text: 'Timer · 4:32 remaining' });
+    if (state.features.has('fitness')) list.push({ key: 'fitness', text: '6,240 steps today' });
+    if (state.features.has('connected_devices')) list.push({ key: 'headphones', text: 'Pixel Buds connected' });
+    if (state.features.has('flashlight')) list.push({ key: 'flashlight', text: 'Flashlight is on' });
+    if (state.features.has('home_work')) list.push({ key: 'home_work', text: 'Home to work · 24 min' });
+    if (state.features.has('commute')) list.push({ key: 'commute', text: 'Commute · 24 min by car' });
+    return list;
+  }
+
+  function shortTime(date, ref) {
+    const h = date.getHours() % 12 === 0 ? 12 : date.getHours() % 12;
+    const m = String(date.getMinutes()).padStart(2, '0');
+    const sameHalf = ref && (date.getHours() < 12) === (ref.getHours() < 12);
+    return h + ':' + m + (sameHalf ? '' : (date.getHours() < 12 ? ' AM' : ' PM'));
+  }
+
+  function eventTimeText(e, now) {
+    if (e.allDay) return 'All day';
+    const start = new Date(e.begin);
+    const end = new Date(e.end);
+    const dayName = function (d) { return new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(d); };
+    const sameDay = start.toDateString() === end.toDateString();
+    if (e.begin <= now.getTime()) {
+      return sameDay ? 'Now – ' + formatClock(end) : 'Now – ' + dayName(end) + ' ' + formatClock(end);
+    }
+    if (sameDay) return shortTime(start, end) + ' – ' + formatClock(end);
+    return formatClock(start) + ' – ' + dayName(end) + ' ' + formatClock(end);
+  }
+
+  function eventInlineText(e, now) {
+    const title = state.features.has('sensitive_content') ? e.title : 'Busy';
+    if (e.allDay) return 'All day ' + title;
+    if (e.begin <= now.getTime()) return 'Now ' + title;
+    return formatClock(new Date(e.begin)) + ' ' + title;
+  }
+
+  function previewSampleEvents(now) {
+    const m = 60000;
+    const t = now.getTime();
+    const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const dayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+    return [
+      { title: 'Team offsite', begin: dayStart, end: dayEnd, allDay: true },
+      { title: 'Design review', begin: t + 10 * m, end: t + 70 * m, allDay: false },
+      { title: 'Standup', begin: t + 25 * m, end: t + 55 * m, allDay: false },
+      { title: 'Lunch', begin: t + 45 * m, end: t + 75 * m, allDay: false },
+      { title: 'Gym', begin: t + 90 * m, end: t + 120 * m, allDay: false }
+    ];
+  }
+
+  function pickPreviewEvents(now) {
+    const t = now.getTime();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+    const leadMs = state.leadMinutes == null ? null : state.leadMinutes * 60000;
+    const localized = previewSampleEvents(now).filter(function (e) { return e.end > t; });
+    const allDay = state.showAllDay
+      ? localized.filter(function (e) { return e.allDay && e.begin <= t; }).sort(function (a, b) { return a.begin - b.begin; })
+      : [];
+    const timed = localized
+      .filter(function (e) { return !e.allDay; })
+      .filter(function (e) { return e.begin <= t || (e.begin >= todayStart && e.begin < todayEnd); })
+      .filter(function (e) { return leadMs == null || e.begin <= t || e.begin - t <= leadMs; })
+      .sort(function (a, b) { return a.begin - b.begin; });
+    const picked = allDay.concat(timed);
+    return state.showAllEvents ? picked : picked.slice(0, 1);
+  }
+
+  function renderWidget() {
+    const cols = state.size.columns;
+    const rows = state.size.rows;
+    const naturalWidth = cols * 72 + 12;
+    const naturalHeight = rows === 1 ? 88 : 156;
+    const compact = naturalHeight < 100;
+    const widthClass = naturalWidth < 200 ? 'narrow' : (naturalWidth < 280 ? 'medium' : 'wide');
+    // Same type scaling as WidgetLayouts.forSize: 4x2 (300x156) is 1.0.
+    const typeScale = Math.max(0.68, Math.min(1.25, 0.85 * (naturalWidth / 300) + 0.15 * (naturalHeight / 156)));
+    const round1 = function (v) { return Math.round(v * 10) / 10; };
+    // Manual text size setting: multiplies text and icons, not padding.
+    const userScale = state.fontSize / 100;
+    const dateSp = round1(Math.max(13.5, 20 * typeScale) * userScale);
+    const iconDp = Math.max(Math.round(15 * userScale), Math.round(20 * typeScale * userScale));
+    const tempSp = round1(Math.max(12, 16 * typeScale) * userScale);
+    const timeSp = dateSp;
+    const inlineSp = round1(Math.max(10.5, 12 * typeScale) * userScale);
+    const eventSp = round1(Math.max(12, 14 * typeScale) * userScale);
+    const eventTimeSp = round1(Math.max(11, 12 * typeScale) * userScale);
+    const contextSp = round1(Math.max(11, 12 * typeScale) * userScale);
+    // Notification rows keep a fixed icon and gap, so the indent does not
+    // change when the widget or the text resizes.
+    const notifIconDp = 15;
+    const notifGapPx = 6;
+    // Widget padding setting: base side padding from 0 to 24 dp, scaled with the widget.
+    const padH = Math.max(0, Math.min(32, Math.round(state.paddingDp * typeScale)));
+    const padV = Math.max(7, Math.min(12, Math.round(8 * typeScale)));
+    const badgeMargin = widthClass === 'narrow' ? 4 : 6;
+    const fontCss = FONTS[state.font].css;
+
+    const minimal = state.mode === 'minimal';
+    const now = new Date();
+    const dateText = formatDate(now, minimal ? 'narrow' : widthClass);
+    const timeText = formatClock(now);
+    const palette = PALETTES[state.palette];
+    const alpha = state.backgroundStyle === 'none' ? 0 : state.opacity / 100;
+    const backgroundCss = alpha > 0 ? 'background: rgba(' + palette.rgb + ', ' + alpha.toFixed(3) + '); border-radius: 24px;' : 'border-radius: 24px;';
+    const showWeather = state.features.has('weather');
+    const showCalendar = state.features.has('calendar');
+    const eventLabel = state.features.has('sensitive_content') ? 'Design review' : 'Busy';
+    const events = showCalendar ? pickPreviewEvents(now) : [];
+    const inlineEvent = events.length
+      ? '· ' + events.map(function (e) { return eventInlineText(e, now); }).join(' · ')
+      : '· No events today';
+    const contexts = activeContexts();
+    const context = (!compact && contexts.length) ? contexts[contextCursor % contexts.length] : null;
+
+    let html = '';
+
+    if (minimal) {
+      // Minimal mode: date on line one, weather icon and temperature on line two.
+      html += '<div class="w-row">' +
+        '<div class="w-text" style="flex:1;min-width:0;font-size:' + dateSp + 'px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + dateText + '</div>' +
+        '</div>';
+      if (showWeather) {
+        html += '<div class="w-row" style="margin-top:2px;gap:3px;">' + weatherSvg(iconDp) +
+          '<span class="w-text" style="font-size:' + tempSp + 'px;font-weight:550;">72°</span></div>';
+      }
+    } else {
+      // Row 1: date and weather.
+      html += '<div class="w-row">' +
+        '<div class="w-text" style="flex:1;min-width:0;font-size:' + dateSp + 'px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + dateText + '</div>';
+      if (showWeather) {
+        html += '<div class="w-row" style="flex:none;width:auto;margin-left:' + badgeMargin + 'px;gap:3px;">' + weatherSvg(iconDp) +
+          '<span class="w-text" style="font-size:' + tempSp + 'px;font-weight:550;">72°</span></div>';
+      }
+      html += '</div>';
+
+      // Row 2: current time, with the next event inline in compact mode.
+      html += '<div class="w-row" style="margin-top:2px;">' +
+        '<span class="w-text" style="flex:none;font-size:' + timeSp + 'px;font-weight:650;">' + timeText + '</span>';
+      if (compact && showCalendar) {
+        html += '<span class="w-text" style="flex:1;min-width:0;margin-left:6px;font-size:' + inlineSp + 'px;color:rgba(255,255,255,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + inlineEvent + '</span>';
+      }
+      html += '</div>';
+
+      // Row 3: event rows in 2-row sizes. All-day first, then timed events.
+      if (!compact && showCalendar) {
+        const rowContentPx = Math.max(eventSp, notifIconDp) * 1.4;
+        const rowGapPx = 3;
+        const reservedContextPx = context ? (contextSp * 1.4 + rowGapPx) : 0;
+        const availablePx = Math.max(1, naturalHeight - 2 * padV - dateSp * 1.35 - 2 - timeSp * 1.35 - reservedContextPx);
+        // One row per event: time label first ("All day" or a clock range),
+        // then the event title. Every event shows; when the rows are too tall
+        // for the space they shrink together.
+        const rowsData = events.length
+          ? events.map(function (e) {
+              return {
+                label: eventTimeText(e, now),
+                title: state.features.has('sensitive_content') ? e.title : 'Busy'
+              };
+            })
+          : [{ label: null, title: 'No events today' }];
+        const neededPx = rowsData.length * rowContentPx + Math.max(0, rowsData.length - 1) * rowGapPx;
+        const rowScale = neededPx > availablePx ? Math.max(0.4, Math.min(1, availablePx / neededPx)) : 1;
+        const evTitlePx = Math.max(6, eventSp * rowScale);
+        const evTimePx = Math.max(6, eventTimeSp * rowScale);
+        const evIconPx = notifIconDp;
+        rowsData.forEach(function (row, index) {
+          // One calendar icon for the whole list. Every row keeps the same
+          // indent after it.
+          const iconOrGap = index === 0
+            ? iconSvg('calendar', evIconPx, 'rgba(255,255,255,.82)')
+            : '<span style="display:inline-block;flex:none;width:' + evIconPx + 'px;height:' + evIconPx + 'px;"></span>';
+          html += '<div class="w-row" style="margin-top:4px;">' + iconOrGap;
+          if (row.label) {
+            html += '<span class="w-text" style="flex:none;margin-left:' + notifGapPx + 'px;font-size:' + evTimePx + 'px;color:rgba(255,255,255,.9);white-space:nowrap;">' + row.label + '</span>';
+          }
+          html += '<span class="w-text" style="flex:1;min-width:0;margin-left:' + notifGapPx + 'px;font-size:' + evTitlePx + 'px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + row.title + '</span>';
+          html += '</div>';
+        });
+      }
+
+      // Row 4: one contextual row.
+      if (context) {
+        const color = context.alert ? '#FFE08A' : 'rgba(255,255,255,.9)';
+        html += '<div class="w-row" style="margin-top:4px;color:' + color + ';">' + featureIcon(context.key, notifIconDp, color) +
+          '<span class="w-text" style="flex:1;min-width:0;margin-left:' + notifGapPx + 'px;font-size:' + contextSp + 'px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + context.text + '</span></div>';
+      }
+    }
+    el.widget.innerHTML = html;
+    el.widget.style.cssText = 'width:' + naturalWidth + 'px;height:' + naturalHeight + 'px;' + backgroundCss +
+      'padding:' + padV + 'px ' + padH + 'px;display:flex;flex-direction:column;justify-content:center;font-family:' + fontCss + ';font-weight:500;';
+    el.widget.setAttribute('aria-label', minimal
+      ? dateText + (showWeather ? ', 72 degrees, partly cloudy' : '')
+      : dateText + ', ' + timeText + (showWeather ? ', 72 degrees, partly cloudy' : '') +
+        (showCalendar ? (events.length ? ', ' + events.length + ' calendar events' : ', no events today') : '') + (context ? '. ' + context.text : ''));
+    const available = el.viewport.clientWidth || naturalWidth;
+    const scale = Math.min(1, available / naturalWidth);
+    el.widget.style.transform = 'scale(' + scale.toFixed(4) + ')';
+    el.viewport.style.height = Math.round(naturalHeight * scale) + 'px';
+    el.statusTime.textContent = formatClock24(now);
+  }
+
+  function renderSizeChips() {
+    el.sizeRow.innerHTML = SIZES.map(function (size) {
+      return '<button type="button" class="size-chip' + (size === state.size ? ' selected' : '') + '" data-label="' + size.label + '">' + size.label + '</button>';
+    }).join('');
+    el.sizeRow.querySelectorAll('.size-chip').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const found = SIZES.find(function (s) { return s.label === button.dataset.label; });
+        if (!found) return;
+        state.size = found;
+        contextCursor = 0;
+        renderSizeChips();
+        renderWidget();
+      });
+    });
+  }
+
+  function renderSwatches() {
+    el.swatches.innerHTML = Object.keys(PALETTES).map(function (key) {
+      const p = PALETTES[key];
+      const selected = key === state.palette;
+      return '<button type="button" class="swatch' + (selected ? ' selected' : '') + '" data-palette="' + key + '" aria-pressed="' + selected + '">' +
+        '<span class="dot" style="background:' + p.hex + '">' + (selected ? '✓' : '') + '</span><span>' + p.label + '</span></button>';
+    }).join('');
+    el.swatches.querySelectorAll('.swatch').forEach(function (button) {
+      button.addEventListener('click', function () {
+        state.palette = button.dataset.palette;
+        renderSwatches();
+        renderWidget();
+      });
+    });
+  }
+
+  function renderFontChips() {
+    el.fontRow.innerHTML = Object.keys(FONTS).map(function (key) {
+      const f = FONTS[key];
+      const selected = key === state.font;
+      return '<button type="button" class="font-chip' + (selected ? ' selected' : '') + '" data-font="' + key + '" aria-pressed="' + selected + '">' +
+        '<span class="aa" style="font-family:' + f.css + '">Aa</span><span class="name">' + f.label + '</span></button>';
+    }).join('');
+    el.fontRow.querySelectorAll('.font-chip').forEach(function (button) {
+      button.addEventListener('click', function () {
+        state.font = button.dataset.font;
+        renderFontChips();
+        renderWidget();
+      });
+    });
+  }
+
+  function buildFeatureList() {
+    if (featureListBuilt) return;
+    featureListBuilt = true;
+    el.featureList.innerHTML = FEATURES.map(function (feature) {
+      const on = state.features.has(feature.key);
+      return '<label class="feature-row' + (on ? ' on' : '') + '">' +
+        '<input type="checkbox" data-key="' + feature.key + '"' + (on ? ' checked' : '') + '>' +
+        '<span class="feature-icon">' + featureIcon(feature.icon, 20, 'currentColor') + '</span>' +
+        '<span class="feature-copy"><span class="feature-title">' + feature.title +
+        (feature.preview ? '<span class="preview-badge">Preview</span>' : '') + '</span>' +
+        '<span class="feature-desc">' + feature.desc + (feature.preview ? ' Preview only in this build.' : '') + '</span></span>' +
+        '<span class="switch" aria-hidden="true"></span></label>';
+    }).join('');
+    el.featureList.addEventListener('change', function (event) {
+      const input = event.target.closest('input[type="checkbox"]');
+      if (!input) return;
+      const key = input.dataset.key;
+      if (input.checked) state.features.add(key); else state.features.delete(key);
+      input.closest('.feature-row').classList.toggle('on', input.checked);
+      contextCursor = 0;
+      renderWidget();
+    });
+  }
+
+  function updateAppearanceControls() {
+    document.querySelectorAll('[data-mode]').forEach(function (button) {
+      button.classList.toggle('selected', button.dataset.mode === state.mode);
+    });
+    document.querySelectorAll('[data-bg]').forEach(function (button) {
+      button.classList.toggle('selected', button.dataset.bg === state.backgroundStyle);
+    });
+    const rounded = state.backgroundStyle === 'rounded';
+    el.opacityWrap.hidden = !rounded;
+    el.tintWrap.hidden = !rounded;
+    el.opacityValue.textContent = Math.round(state.opacity) + '%';
+    el.opacitySlider.value = String(state.opacity);
+  }
+
+  document.querySelectorAll('[data-mode]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      state.mode = button.dataset.mode;
+      contextCursor = 0;
+      updateAppearanceControls();
+      renderWidget();
+    });
+  });
+  document.querySelectorAll('[data-bg]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      state.backgroundStyle = button.dataset.bg;
+      updateAppearanceControls();
+      renderWidget();
+    });
+  });
+  el.opacitySlider.addEventListener('input', function () {
+    state.opacity = Number(el.opacitySlider.value);
+    el.opacityValue.textContent = Math.round(state.opacity) + '%';
+    renderWidget();
+  });
+  el.fontSizeSlider.addEventListener('input', function () {
+    state.fontSize = Number(el.fontSizeSlider.value);
+    el.fontSizeValue.textContent = state.fontSize + '%';
+    renderWidget();
+  });
+  el.paddingSlider.addEventListener('input', function () {
+    state.paddingDp = Number(el.paddingSlider.value);
+    el.paddingValue.textContent = state.paddingDp === 0 ? '0 dp · full width' : state.paddingDp + ' dp';
+    renderWidget();
+  });
+
+  const allDayInput = document.getElementById('showAllDay');
+  const allDayRow = document.getElementById('allDayRow');
+  allDayInput.addEventListener('change', function () {
+    state.showAllDay = allDayInput.checked;
+    allDayRow.classList.toggle('on', allDayInput.checked);
+    renderWidget();
+  });
+  const allEventsInput = document.getElementById('showAllEvents');
+  const allEventsRow = document.getElementById('allEventsRow');
+  allEventsInput.addEventListener('change', function () {
+    state.showAllEvents = allEventsInput.checked;
+    allEventsRow.classList.toggle('on', allEventsInput.checked);
+    renderWidget();
+  });
+  document.querySelectorAll('[data-lead]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      const value = button.dataset.lead;
+      state.leadMinutes = value === 'static' ? null : Number(value);
+      document.querySelectorAll('[data-lead]').forEach(function (b) {
+        b.classList.toggle('selected', b === button);
+      });
+      renderWidget();
+    });
+  });
+
+  // First paint and interactions.
+  buildFeatureList();
+  renderSizeChips();
+  renderSwatches();
+  renderFontChips();
+  updateAppearanceControls();
+  renderWidget();
+
+  // Keep the clock fresh and rotate the contextual row every 3 seconds.
+  window.setInterval(function () {
+    contextCursor += 1;
+    renderWidget();
+  }, 3000);
+
+  let resizeTimer = null;
+  window.addEventListener('resize', function () {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(renderWidget, 80);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "entrypoint": "worker.js",
+  "compatibilityDate": "2026-12-23",
+  "modules": [
+    {
+      "name": "worker.js",
+      "type": "esm",
+      "path": "apk-site/worker.js"
+    }
+  ],
+  "assetsDirectory": "apk-site"
+}
