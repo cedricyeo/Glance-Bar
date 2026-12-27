@@ -160,9 +160,9 @@ fun WidgetPreviewSurface(
         emptyList()
     }
     val inlineEvent = if (events.isEmpty()) {
-        "· No events today"
+        "\u2022 No events today"
     } else {
-        "· " + events.joinToString(" · ") { EventTextFormat.inline(it, now, sensitive, zone, locale) }
+        "\u2022 " + EventTextFormat.inlineLine(events, now, sensitive, zone, locale)
     }
 
     val contexts = buildList {

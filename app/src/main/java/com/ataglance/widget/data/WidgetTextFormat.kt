@@ -101,6 +101,18 @@ object EventTextFormat {
         return "$label ${title(event, sensitiveContent)}"
     }
 
+    /**
+     * Compact-mode event line: one event after another, separated by a
+     * bullet. The caller adds the leading bullet after the time.
+     */
+    fun inlineLine(
+        events: List<CalendarEvent>,
+        now: Long,
+        sensitiveContent: Boolean,
+        zone: ZoneId = ZoneId.systemDefault(),
+        locale: Locale = Locale.getDefault()
+    ): String = events.joinToString(" \u2022 ") { inline(it, now, sensitiveContent, zone, locale) }
+
     fun leaveBy(
         event: CalendarEvent,
         now: Long,

@@ -470,7 +470,6 @@
     const rows = state.size.rows;
     const naturalWidth = cols * 72 + 12;
     const naturalHeight = rows === 1 ? 88 : 156;
-    const compact = naturalHeight < 100;
     const widthClass = naturalWidth < 200 ? 'narrow' : (naturalWidth < 280 ? 'medium' : 'wide');
     // Same type scaling as WidgetLayouts.forSize: 4x2 (300x156) is 1.0.
     const typeScale = Math.max(0.68, Math.min(1.25, 0.85 * (naturalWidth / 300) + 0.15 * (naturalHeight / 156)));
@@ -492,6 +491,12 @@
     // Widget padding setting: base side padding from 0 to 24 dp, scaled with the widget.
     const padH = Math.max(0, Math.min(32, Math.round(state.paddingDp * typeScale)));
     const padV = Math.max(7, Math.min(12, Math.round(8 * typeScale)));
+    // Same rule as WidgetLayouts.forSize: a 1-row height, or a height that
+    // cannot hold the date line, time line, and one full-size event row,
+    // shows events inline beside the time.
+    const stackedHeight = 2 * padV + (dateSp * 1.4 + 4) + 2 + (timeSp * 1.4 + 4) + 4 +
+      (Math.max(eventSp, notifIconDp) * 1.4 + 4) + 4;
+    const compact = naturalHeight < 100 || naturalHeight < stackedHeight;
     const badgeMargin = widthClass === 'narrow' ? 4 : 6;
     const fontCss = FONTS[state.font].css;
 
@@ -507,8 +512,8 @@
     const eventLabel = state.features.has('sensitive_content') ? 'Design review' : 'Busy';
     const events = showCalendar ? pickPreviewEvents(now) : [];
     const inlineEvent = events.length
-      ? '· ' + events.map(function (e) { return eventInlineText(e, now); }).join(' · ')
-      : '· No events today';
+      ? '• ' + events.map(function (e) { return eventInlineText(e, now); }).join(' • ')
+      : '• No events today';
     const contexts = activeContexts();
     const context = (!compact && contexts.length) ? contexts[contextCursor % contexts.length] : null;
 

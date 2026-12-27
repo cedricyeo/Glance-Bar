@@ -185,18 +185,19 @@ object WidgetRenderer {
         val sensitive = settings.isOn(Feature.SENSITIVE_CONTENT)
         val events = (calendarState as? CalendarUiState.Ready)?.events.orEmpty()
 
-        // Calendar: inline in compact mode, one row per event in 2-row mode.
+        // Calendar: inline beside the time in compact mode, separated by a
+        // bullet, so the text stays readable. Taller widgets list one row per
+        // event.
         if (spec.compact) {
             views.setViewVisibility(R.id.event_block, View.GONE)
+            val bullet = "\u2022 "
             val inline = when (calendarState) {
-                CalendarUiState.PermissionRequired -> "· Allow calendar"
-                CalendarUiState.Unavailable -> "· Calendar unavailable"
+                CalendarUiState.PermissionRequired -> bullet + "Allow calendar"
+                CalendarUiState.Unavailable -> bullet + "Calendar unavailable"
                 is CalendarUiState.Ready -> if (events.isEmpty()) {
-                    "· No events today"
+                    bullet + "No events today"
                 } else {
-                    "· " + events.joinToString(" · ") {
-                        EventTextFormat.inline(it, now, sensitive, zone, locale)
-                    }
+                    bullet + EventTextFormat.inlineLine(events, now, sensitive, zone, locale)
                 }
 
                 CalendarUiState.Off -> null
@@ -207,7 +208,7 @@ object WidgetRenderer {
             )
             views.setViewVisibility(R.id.fitness_row, View.GONE)
             views.setViewVisibility(R.id.context_row, View.GONE)
-            if (inline != null) description += inline.removePrefix("· ")
+            if (inline != null) description += inline.removePrefix(bullet)
             views.setContentDescription(R.id.widget_root, description.joinToString(". "))
             return views
         }

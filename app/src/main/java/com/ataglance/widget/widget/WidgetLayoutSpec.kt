@@ -33,8 +33,11 @@ data class WidgetLayoutSpec(
 
 /**
  * Chooses a layout for the current cell size.
- * A 1-cell-high widget is compact: two lines, with the next event inline.
- * A 2-cell-high widget adds an event row and one contextual row.
+ * A short widget is compact: two lines, with the events inline beside the
+ * time. The widget is compact when the height is below [COMPACT_HEIGHT_DP] or
+ * too short for the date line, time line, and one full-size event row, so the
+ * events never have to shrink to unreadable text. A taller widget adds an
+ * event row and one contextual row.
  *
  * Type scales continuously with the reported width and height, so a larger
  * widget gets larger text and a smaller widget gets smaller text. The manual
@@ -53,6 +56,7 @@ object WidgetLayouts {
     private const val REFERENCE_HEIGHT_DP = 156f
     private const val MIN_SCALE = 0.68f
     private const val MAX_SCALE = 1.25f
+    private const val COMPACT_HEIGHT_DP = 100f
 
     private const val BASE_DATE_SP = 20f
     private const val BASE_TEMP_SP = 16f
@@ -78,7 +82,6 @@ object WidgetLayouts {
     ): WidgetLayoutSpec {
         val width = widthDp.coerceAtLeast(96)
         val height = heightDp.coerceAtLeast(48)
-        val compact = height < 100
         val widthClass = when {
             width < 200 -> WidgetWidthClass.NARROW
             width < 280 -> WidgetWidthClass.MEDIUM
@@ -98,6 +101,16 @@ object WidgetLayouts {
             .coerceIn(MIN_WIDGET_PADDING_DP, MAX_WIDGET_PADDING_DP).toFloat()
 
         val dateSp = sp(BASE_DATE_SP, widgetScale, floor = 13.5f, userScale = userScale)
+        // The clock uses the same font and size as the day/date line.
+        val timeSp = dateSp
+        val eventTitleSp = sp(BASE_EVENT_TITLE_SP, widgetScale, floor = 12f, userScale = userScale)
+        val verticalPaddingDp = (BASE_PADDING_V_DP * widgetScale).roundToInt().coerceIn(7, 12)
+        // One-row heights on real launchers can be 100-115dp, so the height
+        // alone is not enough. When the date line, the time line, and one
+        // full-size event row do not fit, the events go inline beside the
+        // time instead of shrinking to fit below it.
+        val compact = height < COMPACT_HEIGHT_DP ||
+            height < stackedHeightDp(dateSp, timeSp, eventTitleSp, verticalPaddingDp)
 
         return WidgetLayoutSpec(
             compact = compact,
@@ -110,15 +123,31 @@ object WidgetLayouts {
             dateSp = dateSp,
             weatherIconDp = iconDp(BASE_WEATHER_ICON_DP, widgetScale, userScale, floor = 15f),
             weatherTempSp = sp(BASE_TEMP_SP, widgetScale, floor = 12f, userScale = userScale),
-            // The clock uses the same font and size as the day/date line.
-            timeSp = dateSp,
+            timeSp = timeSp,
             inlineEventSp = sp(BASE_INLINE_EVENT_SP, widgetScale, floor = 10.5f, userScale = userScale),
-            eventTitleSp = sp(BASE_EVENT_TITLE_SP, widgetScale, floor = 12f, userScale = userScale),
+            eventTitleSp = eventTitleSp,
             eventTimeSp = sp(BASE_EVENT_TIME_SP, widgetScale, floor = 11f, userScale = userScale),
             contextSp = sp(BASE_CONTEXT_SP, widgetScale, floor = 11f, userScale = userScale),
             horizontalPaddingDp = (basePadH * widgetScale).roundToInt().coerceIn(0, 32),
-            verticalPaddingDp = (BASE_PADDING_V_DP * widgetScale).roundToInt().coerceIn(7, 12)
+            verticalPaddingDp = verticalPaddingDp
         )
+    }
+
+    /**
+     * Height in dp for the stacked layout at full event size: vertical
+     * padding, date line, time line, one event row, and the gaps. Line
+     * heights include the row padding and a little room for the shadow.
+     */
+    private fun stackedHeightDp(
+        dateSp: Float,
+        timeSp: Float,
+        eventTitleSp: Float,
+        verticalPaddingDp: Int
+    ): Float {
+        val dateLine = dateSp * 1.4f + 4f
+        val timeLine = timeSp * 1.4f + 4f
+        val eventLine = maxOf(eventTitleSp, NOTIFICATION_ICON_DP.toFloat()) * 1.4f + 4f
+        return 2f * verticalPaddingDp + dateLine + 2f + timeLine + 4f + eventLine + 4f
     }
 
     private fun sp(base: Float, widgetScale: Float, floor: Float, userScale: Float): Float {

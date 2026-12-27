@@ -225,6 +225,29 @@ class WidgetLogicTest {
     }
 
     @Test
+    fun shortWidgetsShowEventsInlineBesideTime() {
+        // A 1-row-high widget can report about 110dp on a launcher. It uses
+        // the inline layout so the event text does not shrink below the time.
+        assertTrue(WidgetLayouts.forSize(300, 110).compact)
+        assertTrue(WidgetLayouts.forSize(450, 115).compact)
+        assertTrue(WidgetLayouts.forSize(300, 120, fontSizePercent = 140).compact)
+        assertTrue(WidgetLayouts.forSize(156, 88, fontSizePercent = 80).compact)
+
+        // The 4x2 reference and other 2-row sizes keep the stacked event list,
+        // also at the largest text size.
+        assertFalse(WidgetLayouts.forSize(300, 156).compact)
+        assertFalse(WidgetLayouts.forSize(300, 156, fontSizePercent = 140).compact)
+        assertFalse(WidgetLayouts.forSize(300, 130).compact)
+        assertFalse(WidgetLayouts.forSize(228, 150).compact)
+        assertFalse(WidgetLayouts.forSize(450, 200).compact)
+
+        // Larger text makes the height needed for the stacked layout grow.
+        assertTrue(WidgetLayouts.forSize(300, 120).eventTitleSp < 15f)
+        assertFalse(WidgetLayouts.forSize(300, 120).compact)
+        assertTrue(WidgetLayouts.forSize(300, 120, fontSizePercent = 140).compact)
+    }
+
+    @Test
     fun weatherCodesMapToMinimalIcons() {
         assertEquals(WeatherIcon.CLEAR_DAY, WeatherCodes.condition(0, isDay = true).icon)
         assertEquals(WeatherIcon.CLEAR_NIGHT, WeatherCodes.condition(0, isDay = false).icon)
@@ -245,6 +268,13 @@ class WidgetLogicTest {
         assertEquals("2:00 PM Design review", EventTextFormat.inline(upcoming, now, true, zone, locale))
         assertEquals("2:00 PM Busy", EventTextFormat.inline(upcoming, now, false, zone, locale))
         assertEquals("Busy", EventTextFormat.title(upcoming, sensitiveContent = false))
+
+        // The compact line separates the events with a bullet.
+        val allDay = event(allDay = true)
+        assertEquals(
+            "All day Design review \u2022 2:00 PM Design review",
+            EventTextFormat.inlineLine(listOf(allDay, upcoming), now, true, zone, locale)
+        )
     }
 
     @Test
