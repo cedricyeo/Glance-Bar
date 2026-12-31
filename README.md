@@ -14,7 +14,7 @@ All features now use live data sources. Each connected feature asks for your per
 | Android source | [`app/`](app/) |
 | Font and icon licenses | [`licenses/`](licenses/) |
 
-APK SHA-256: `124291d8728249cf7894b27ac5304a26d75ed43648f6528752625820f1cc8669`
+APK SHA-256: `a95fbb7a79e0b885dd16ebe8d52581e16cefb9390589bbdf6a5cfc6235789272`
 
 ## Install and use
 
@@ -164,7 +164,7 @@ Other important paths:
 
 - `./gradlew testDebugUnitTest assembleDebug` completed successfully.
 - Unit tests: **21 passed, 0 failed, 0 errors**. They cover size bucket selection, short heights that switch events inline beside the time, bullet-separated inline events, dynamic type scaling from 2×1 to 5×2, manual text size scaling and clamping, widget padding values and clamping, Minimal mode date pattern and fallback, date/time formatting, weather-code mapping, event time/inline text, all-day and ongoing events, cross-noon and tomorrow formatting, midnight rollover to the next day's schedule, all-day events ending at local midnight, all of today's events with all-day first and timed in start order, the show-all-day switch, the show-all-events switch, the four lead-time choices, leave-by rules, bedtime rules, relative timestamps, fitness step text and day rollover, timer and commute text, and the brief connected-device alert window.
-- APK SHA-256: `124291d8728249cf7894b27ac5304a26d75ed43648f6528752625820f1cc8669` (21,617,696 bytes).
+- APK SHA-256: `a95fbb7a79e0b885dd16ebe8d52581e16cefb9390589bbdf6a5cfc6235789272` (21,617,696 bytes).
 - **Not verified for the new connections:** Health Connect permission and step read, notification access timer read, Bluetooth device name, flashlight setting, OSRM route fetch, and all first-time permission dialogs were not run on a phone or emulator in this environment. The app compiles and the pure formatting logic is unit-tested.
 - APK metadata checked with `aapt2 dump badging`: package `com.ataglance.widget`, version `1.0.0` (1), min SDK 26, target/compile SDK 35, launcher activity present.
 - Dynamic type scale, padding, icon sizes, the multi-event order, the show-all-day switch, and the lead-time filter were checked by the unit tests only. On-device resize behaviour, the multi-row widget rendering, and home-screen font rendering were not run in this environment.

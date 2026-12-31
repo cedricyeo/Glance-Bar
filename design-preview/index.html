@@ -592,7 +592,7 @@
     }
     el.widget.innerHTML = html;
     el.widget.style.cssText = 'width:' + naturalWidth + 'px;height:' + naturalHeight + 'px;' + backgroundCss +
-      'padding:' + padV + 'px ' + padH + 'px;display:flex;flex-direction:column;justify-content:center;font-family:' + fontCss + ';font-weight:500;';
+      'padding:' + padV + 'px ' + padH + 'px;display:flex;flex-direction:column;justify-content:flex-start;font-family:' + fontCss + ';font-weight:500;';
     el.widget.setAttribute('aria-label', minimal
       ? dateText + (showWeather ? ', 72 degrees, partly cloudy' : '')
       : dateText + ', ' + timeText + (showWeather ? ', 72 degrees, partly cloudy' : '') +

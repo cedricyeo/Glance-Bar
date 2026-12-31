@@ -21,8 +21,8 @@ rm /tmp/cmdline-tools.zip
 echo "== SDK packages =="
 export JAVA_HOME="$ROOT/jdk"
 export PATH="$JAVA_HOME/bin:$PATH"
-yes | "$ROOT/sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ROOT/sdk" --licenses >/dev/null
-yes | "$ROOT/sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ROOT/sdk" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+(yes || true) | "$ROOT/sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ROOT/sdk" --licenses >/dev/null || true
+(yes || true) | "$ROOT/sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ROOT/sdk" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
 echo "== Gradle =="
 curl -fsSL -o /tmp/gradle.zip "https://services.gradle.org/distributions/gradle-8.9-bin.zip"

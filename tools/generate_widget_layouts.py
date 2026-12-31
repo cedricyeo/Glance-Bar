@@ -29,7 +29,7 @@ TEMPLATE = """<?xml version="1.0" encoding="utf-8"?>
         android:id="@+id/widget_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:gravity="center_vertical"
+        android:gravity="top"
         android:orientation="vertical">
 
         <ImageView

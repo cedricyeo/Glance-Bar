@@ -199,7 +199,7 @@ fun WidgetPreviewSurface(
             .clip(RoundedCornerShape(24.dp))
             .background(background)
             .padding(horizontal = spec.horizontalPaddingDp.dp, vertical = spec.verticalPaddingDp.dp),
-        contentAlignment = Alignment.CenterStart
+        contentAlignment = Alignment.TopStart
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
